@@ -177,6 +177,7 @@ export default function App() {
       <View style={styles.launchScreen}>
         <StatusBar style="dark" />
         <AuthScreen
+          key={authMode}
           mode={authMode}
           onSwitchMode={() => setAuthMode((mode) => mode === 'login' ? 'register' : 'login')}
           onBack={() => setPhase('onboarding')}
