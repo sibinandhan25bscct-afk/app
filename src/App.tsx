@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import * as NativeSplashScreen from 'expo-splash-screen';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ScrollView,
   StyleSheet,
@@ -9,10 +10,11 @@ import {
   View,
 } from 'react-native';
 import { AdultPulseSplash } from './components/AdultPulseSplash';
+import { AuthScreen } from './components/AuthScreen';
 import { Button } from './components/Button';
 import { Card } from './components/Card';
 import { InputField } from './components/InputField';
-import { WelcomeScreen } from './components/WelcomeScreen';
+import { OnboardingScreen } from './components/OnboardingScreen';
 import { palette, radius, spacing, typography } from './theme/tokens';
 
 void NativeSplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -112,23 +114,41 @@ export function AdultPulseDashboard() {
   );
 }
 
-type LaunchPhase = 'splash' | 'welcome' | 'dashboard';
+type LaunchPhase = 'splash' | 'onboarding' | 'auth' | 'dashboard';
+type AuthMode = 'login' | 'register';
+const ONBOARDING_COMPLETE_KEY = 'adultpulse:onboardingComplete';
 
 export default function App() {
   const [phase, setPhase] = useState<LaunchPhase>('splash');
+  const [authMode, setAuthMode] = useState<AuthMode>('login');
+
+  const choosePostSplashDestination = useCallback(async () => {
+    try {
+      const onboardingComplete = await AsyncStorage.getItem(ONBOARDING_COMPLETE_KEY);
+      setPhase(onboardingComplete === 'true' ? 'auth' : 'onboarding');
+    } catch {
+      setPhase('onboarding');
+    } finally {
+      await NativeSplashScreen.hideAsync().catch(() => undefined);
+    }
+  }, []);
 
   useEffect(() => {
     const fallback = setTimeout(() => {
-      void NativeSplashScreen.hideAsync().catch(() => undefined);
-      setPhase((current) => (current === 'splash' ? 'welcome' : current));
+      if (phase === 'splash') void choosePostSplashDestination();
     }, 5000);
 
     return () => clearTimeout(fallback);
-  }, []);
+  }, [choosePostSplashDestination, phase]);
 
   const finishSplash = useCallback(() => {
-    void NativeSplashScreen.hideAsync().catch(() => undefined);
-    setPhase('welcome');
+    void choosePostSplashDestination();
+  }, [choosePostSplashDestination]);
+
+  const completeOnboarding = useCallback(async (destination?: 'login' | 'register') => {
+    await AsyncStorage.setItem(ONBOARDING_COMPLETE_KEY, 'true').catch(() => undefined);
+    setAuthMode(destination ?? 'login');
+    setPhase('auth');
   }, []);
 
   if (phase === 'splash') {
@@ -140,11 +160,28 @@ export default function App() {
     );
   }
 
-  if (phase === 'welcome') {
+  if (phase === 'onboarding') {
     return (
       <View style={styles.launchScreen}>
         <StatusBar style="dark" />
-        <WelcomeScreen onContinue={() => setPhase('dashboard')} />
+        <OnboardingScreen
+          onComplete={(destination) => void completeOnboarding(destination)}
+          onSkip={() => void completeOnboarding()}
+        />
+      </View>
+    );
+  }
+
+  if (phase === 'auth') {
+    return (
+      <View style={styles.launchScreen}>
+        <StatusBar style="dark" />
+        <AuthScreen
+          mode={authMode}
+          onSwitchMode={() => setAuthMode((mode) => mode === 'login' ? 'register' : 'login')}
+          onBack={() => setPhase('onboarding')}
+          onContinue={() => setPhase('dashboard')}
+        />
       </View>
     );
   }
