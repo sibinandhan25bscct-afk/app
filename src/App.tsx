@@ -1,5 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import * as NativeSplashScreen from 'expo-splash-screen';
 import {
   ScrollView,
   StyleSheet,
@@ -7,17 +8,22 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { AdultPulseSplash } from './components/AdultPulseSplash';
 import { Button } from './components/Button';
 import { Card } from './components/Card';
 import { InputField } from './components/InputField';
+import { WelcomeScreen } from './components/WelcomeScreen';
 import { palette, radius, spacing, typography } from './theme/tokens';
+
+void NativeSplashScreen.preventAutoHideAsync().catch(() => undefined);
+NativeSplashScreen.setOptions({ duration: 500, fade: true });
 
 const courses = [
   { title: 'Leading Adult Learning', category: 'Leadership', progress: '68%' },
   { title: 'Inclusive Classroom Skills', category: 'Training', progress: '42%' },
 ];
 
-export default function App() {
+export function AdultPulseDashboard() {
   const [search, setSearch] = useState('');
   const { width } = useWindowDimensions();
   const isWide = width >= 640;
@@ -106,7 +112,50 @@ export default function App() {
   );
 }
 
+type LaunchPhase = 'splash' | 'welcome' | 'dashboard';
+
+export default function App() {
+  const [phase, setPhase] = useState<LaunchPhase>('splash');
+
+  useEffect(() => {
+    const fallback = setTimeout(() => {
+      void NativeSplashScreen.hideAsync().catch(() => undefined);
+      setPhase((current) => (current === 'splash' ? 'welcome' : current));
+    }, 5000);
+
+    return () => clearTimeout(fallback);
+  }, []);
+
+  const finishSplash = useCallback(() => {
+    void NativeSplashScreen.hideAsync().catch(() => undefined);
+    setPhase('welcome');
+  }, []);
+
+  if (phase === 'splash') {
+    return (
+      <View style={styles.launchScreen}>
+        <StatusBar style="light" />
+        <AdultPulseSplash onFinish={finishSplash} />
+      </View>
+    );
+  }
+
+  if (phase === 'welcome') {
+    return (
+      <View style={styles.launchScreen}>
+        <StatusBar style="dark" />
+        <WelcomeScreen onContinue={() => setPhase('dashboard')} />
+      </View>
+    );
+  }
+
+  return <AdultPulseDashboard />;
+}
+
 const styles = StyleSheet.create({
+  launchScreen: {
+    flex: 1,
+  },
   screen: {
     flex: 1,
     backgroundColor: palette.navy900,

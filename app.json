@@ -20,6 +20,23 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#081A33",
+          "image": "./assets/splash-icon.mobile.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "android": {
+            "backgroundColor": "#081A33",
+            "image": "./assets/splash-icon.mobile.png",
+            "imageWidth": 180,
+            "resizeMode": "contain"
+          }
+        }
+      ]
+    ]
   }
 }
