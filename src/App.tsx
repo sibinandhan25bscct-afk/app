@@ -1,24 +1,266 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { Button } from './components/Button';
+import { Card } from './components/Card';
+import { InputField } from './components/InputField';
+import { palette, radius, spacing, typography } from './theme/tokens';
+
+const courses = [
+  { title: 'Leading Adult Learning', category: 'Leadership', progress: '68%' },
+  { title: 'Inclusive Classroom Skills', category: 'Training', progress: '42%' },
+];
 
 export default function App() {
+  const [search, setSearch] = useState('');
+  const { width } = useWindowDimensions();
+  const isWide = width >= 640;
+  const horizontalPadding = isWide ? 40 : 20;
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>AdultPulse</Text>
-      <StatusBar style="auto" />
+    <View style={styles.screen}>
+      <StatusBar style="light" />
+      <ScrollView
+        contentContainerStyle={[styles.scrollContent, { paddingHorizontal: horizontalPadding }]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.brand}>AdultPulse</Text>
+            <Text style={styles.headerLabel}>Learning workspace</Text>
+          </View>
+          <View style={styles.avatar} accessibilityLabel="Profile for Maya">
+            <Text style={styles.avatarText}>MP</Text>
+          </View>
+        </View>
+
+        <View style={styles.hero}>
+          <Text style={styles.eyebrow}>WELCOME BACK</Text>
+          <Text style={styles.title}>Keep growing, Maya</Text>
+          <Text style={styles.subtitle}>
+            Your next learning milestone is within reach.
+          </Text>
+        </View>
+
+        <InputField
+          label="Find a course"
+          value={search}
+          onChangeText={setSearch}
+          placeholder="Search topics or skills"
+          returnKeyType="search"
+        />
+
+        <Card style={styles.progressCard}>
+          <View style={styles.progressHeading}>
+            <View>
+              <Text style={styles.cardEyebrow}>THIS WEEK</Text>
+              <Text style={styles.cardTitle}>Learning progress</Text>
+            </View>
+            <Text style={styles.progressPercent}>72%</Text>
+          </View>
+          <View style={styles.progressTrack} accessibilityRole="progressbar">
+            <View style={styles.progressFill} />
+          </View>
+          <Text style={styles.progressMeta}>3 of 4 activities completed</Text>
+        </Card>
+
+        <View style={styles.sectionHeading}>
+          <Text style={styles.sectionTitle}>Continue learning</Text>
+          <Text style={styles.linkText}>View all</Text>
+        </View>
+
+        <View style={[styles.courseGrid, isWide && styles.courseGridWide]}>
+          {courses.map((course) => (
+            <Card key={course.title} style={styles.courseCard}>
+              <View style={styles.courseBadge}>
+                <Text style={styles.courseBadgeText}>{course.category}</Text>
+              </View>
+              <Text style={styles.courseTitle}>{course.title}</Text>
+              <Text style={styles.courseProgress}>{course.progress} complete</Text>
+              <View style={styles.courseTrack}>
+                <View
+                  style={[
+                    styles.courseFill,
+                    { width: course.progress },
+                  ]}
+                />
+              </View>
+              <Button
+                label="Continue"
+                variant="secondary"
+                style={styles.courseButton}
+              />
+            </Card>
+          ))}
+        </View>
+
+        <Button label="Explore learning catalog" style={styles.catalogButton} />
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: palette.navy900,
+  },
+  scrollContent: {
+    paddingTop: 52,
+    paddingBottom: 40,
+    gap: spacing.xl,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  brand: {
+    color: palette.white,
+    fontSize: typography.title,
+    fontWeight: '800',
+  },
+  headerLabel: {
+    color: palette.cyan400,
+    fontSize: typography.caption,
+    marginTop: 2,
+  },
+  avatar: {
+    width: 42,
+    height: 42,
+    borderRadius: radius.pill,
+    backgroundColor: palette.cyan500,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  avatarText: {
+    color: palette.navy900,
+    fontWeight: '800',
+  },
+  hero: {
+    gap: spacing.sm,
+  },
+  eyebrow: {
+    color: palette.cyan400,
+    fontSize: typography.caption,
+    fontWeight: '800',
+    letterSpacing: 1.4,
+  },
   title: {
-    fontSize: 24,
-    fontWeight: '600',
+    color: palette.white,
+    fontSize: typography.display,
+    fontWeight: '800',
+  },
+  subtitle: {
+    color: palette.gray300,
+    fontSize: typography.body,
+    lineHeight: 24,
+  },
+  progressCard: {
+    gap: spacing.lg,
+  },
+  progressHeading: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  cardEyebrow: {
+    color: palette.gray500,
+    fontSize: typography.caption,
+    fontWeight: '700',
+  },
+  cardTitle: {
+    color: palette.gray900,
+    fontSize: typography.heading,
+    fontWeight: '800',
+    marginTop: spacing.xs,
+  },
+  progressPercent: {
+    color: palette.navy800,
+    fontSize: typography.heading,
+    fontWeight: '800',
+  },
+  progressTrack: {
+    height: 10,
+    borderRadius: radius.pill,
+    backgroundColor: palette.gray200,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    width: '72%',
+    height: '100%',
+    backgroundColor: palette.cyan500,
+  },
+  progressMeta: {
+    color: palette.gray700,
+    fontSize: typography.label,
+  },
+  sectionHeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  sectionTitle: {
+    color: palette.white,
+    fontSize: typography.heading,
+    fontWeight: '800',
+  },
+  linkText: {
+    color: palette.cyan400,
+    fontSize: typography.label,
+    fontWeight: '700',
+  },
+  courseGrid: {
+    gap: spacing.lg,
+  },
+  courseGridWide: {
+    flexDirection: 'row',
+  },
+  courseCard: {
+    flex: 1,
+    gap: spacing.md,
+  },
+  courseBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: palette.cyan100,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  courseBadgeText: {
+    color: palette.navy700,
+    fontSize: typography.caption,
+    fontWeight: '700',
+  },
+  courseTitle: {
+    color: palette.gray900,
+    fontSize: typography.title,
+    fontWeight: '800',
+  },
+  courseProgress: {
+    color: palette.gray700,
+    fontSize: typography.label,
+  },
+  courseTrack: {
+    height: 6,
+    borderRadius: radius.pill,
+    backgroundColor: palette.gray200,
+  },
+  courseFill: {
+    height: '100%',
+    borderRadius: radius.pill,
+    backgroundColor: palette.cyan500,
+  },
+  courseButton: {
+    marginTop: spacing.sm,
+  },
+  catalogButton: {
+    alignSelf: 'stretch',
   },
 });
